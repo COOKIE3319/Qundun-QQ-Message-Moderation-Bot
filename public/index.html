@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>群盾 · QQ消息审核</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div><strong>群盾</strong><small>QQ MODERATION</small></div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">⌁</span><span>总览</span>
+        </button>
+        <button class="nav-item" data-view="groups">
+          <span class="nav-icon">◎</span><span>监管群聊</span><b id="nav-group-count">0</b>
+        </button>
+        <button class="nav-item" data-view="messages">
+          <span class="nav-icon">≡</span><span>消息记录</span>
+        </button>
+        <button class="nav-item" data-view="recalls">
+          <span class="nav-icon">↩</span><span>撤回记录</span><b id="nav-recall-count">0</b>
+        </button>
+        <div class="nav-label">配置</div>
+        <button class="nav-item" data-view="model">
+          <span class="nav-icon">✦</span><span>模型与提示词</span>
+        </button>
+        <button class="nav-item" data-view="source">
+          <span class="nav-icon">⇄</span><span>消息接入</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-mini">
+          <span class="pulse-dot" id="sidebar-dot"></span>
+          <div><strong id="sidebar-status">正在检查</strong><small id="sidebar-detail">LM Studio · NapCat</small></div>
+        </div>
+        <div class="local-note">管理端仅监听本机<br><span>127.0.0.1</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="打开导航">☰</button>
+        <div>
+          <p class="eyebrow" id="page-eyebrow">实时态势</p>
+          <h1 id="page-title">审核总览</h1>
+        </div>
+        <div class="top-actions">
+          <div class="status-chip" id="model-chip"><span></span><div><small>MODEL</small><strong>检测中</strong></div></div>
+          <div class="status-chip" id="napcat-chip"><span></span><div><small>NAPCAT</small><strong>连接中</strong></div></div>
+          <button class="icon-button" id="refresh-page" title="刷新当前页面">↻</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="hero-strip">
+          <div>
+            <span class="hero-kicker"><i></i> AUTO MODERATION ACTIVE</span>
+            <h2>让风险止于发送后的<br><em>第一时间</em></h2>
+            <p>基于群聊上下文与视觉内容联合判断，保留完整审计链路。</p>
+          </div>
+          <div class="hero-orbit" aria-hidden="true">
+            <div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div>
+            <div class="shield-core"><span>Q</span></div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card accent-cyan"><div class="metric-head"><span>今日消息</span><i>↗</i></div><strong id="metric-today">—</strong><small>受监管群消息</small></article>
+          <article class="metric-card accent-red"><div class="metric-head"><span>今日撤回</span><i>!</i></div><strong id="metric-recalled">—</strong><small id="metric-recall-rate">风险处置</small></article>
+          <article class="metric-card accent-violet"><div class="metric-head"><span>平均延迟</span><i>◷</i></div><strong id="metric-latency">—</strong><small>模型推理耗时</small></article>
+          <article class="metric-card accent-green"><div class="metric-head"><span>监管群聊</span><i>◎</i></div><strong id="metric-groups">—</strong><small>已启用群数</small></article>
+        </div>
+
+        <div class="overview-grid">
+          <article class="panel activity-panel">
+            <div class="panel-heading"><div><span class="section-kicker">LIVE STREAM</span><h3>实时审核动态</h3></div><span class="live-label"><i></i> 实时</span></div>
+            <div class="activity-list" id="activity-list"><div class="empty-state compact">正在读取实时日志…</div></div>
+          </article>
+          <article class="panel categories-panel">
+            <div class="panel-heading"><div><span class="section-kicker">RISK PROFILE</span><h3>撤回原因分布</h3></div></div>
+            <div class="category-chart" id="category-chart"><div class="empty-state compact">尚无撤回记录</div></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-heading"><div><span class="section-kicker">LATEST DECISIONS</span><h3>最近审核</h3></div><button class="text-button" data-go="messages">查看全部 →</button></div>
+          <div class="message-table" id="recent-messages"></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-groups">
+        <div class="section-toolbar">
+          <div><p>选择一个或多个群聊后，只保存并审核这些群的消息。</p></div>
+          <button class="button secondary" id="refresh-groups">↻ 从 NapCat 刷新群列表</button>
+        </div>
+        <div class="summary-line" id="group-summary"></div>
+        <div class="group-grid" id="group-grid"><div class="empty-state">正在加载群聊…</div></div>
+      </section>
+
+      <section class="view" id="view-messages">
+        <div class="filter-bar">
+          <label class="search-field"><span>⌕</span><input id="message-search" placeholder="搜索消息、昵称或 QQ 号"></label>
+          <select id="message-group-filter"><option value="">全部群聊</option></select>
+          <select id="message-status-filter">
+            <option value="">全部状态</option><option value="allowed">已放行</option><option value="recalled">已撤回</option>
+            <option value="flagged">已标记</option><option value="recall_failed">撤回失败</option><option value="error">审核异常</option>
+          </select>
+          <button class="button secondary" id="apply-message-filter">筛选</button>
+        </div>
+        <article class="panel table-panel"><div class="message-table full" id="all-messages"></div><div class="pagination" id="message-pagination"></div></article>
+      </section>
+
+      <section class="view" id="view-recalls">
+        <div class="section-toolbar"><div><p>保留模型判定、撤回结果和原始图片，便于事后复核。</p></div><span class="retention-note">本地 SQLite + 原图归档</span></div>
+        <div class="recall-grid" id="recall-grid"><div class="empty-state">尚无撤回记录</div></div>
+      </section>
+
+      <section class="view" id="view-model">
+        <div class="settings-grid">
+          <form class="panel settings-card" id="model-form">
+            <div class="panel-heading"><div><span class="section-kicker">INFERENCE</span><h3>模型接入</h3></div><span class="form-status" id="model-form-status"></span></div>
+            <div class="form-grid two">
+              <label><span>接口地址</span><input name="model_base_url" placeholder="http://127.0.0.1:1234/v1"></label>
+              <label><span>模型标识</span><input name="model_name" placeholder="google/gemma-4-12b-qat"></label>
+            </div>
+            <label><span>API Key <small>留空则保持现值</small></span><input type="password" name="model_api_key" autocomplete="new-password" placeholder="已配置"></label>
+            <div class="form-grid three">
+              <label><span>上下文消息数</span><input type="number" min="0" max="50" name="context_size"></label>
+              <label><span>审核超时 (ms)</span><input type="number" min="3000" max="60000" name="model_timeout_ms"></label>
+              <label><span>单条最多图片</span><input type="number" min="0" max="6" name="max_images"></label>
+            </div>
+            <label class="switch-row"><div><strong>全局自动撤回</strong><small>关闭后只标记风险，不调用 QQ 撤回</small></div><span class="switch"><input type="checkbox" name="auto_recall"><i></i></span></label>
+            <button class="button primary" type="submit">保存模型设置</button>
+          </form>
+
+          <article class="panel test-card">
+            <div class="panel-heading"><div><span class="section-kicker">DRY RUN</span><h3>模型快速测试</h3></div></div>
+            <p>只测试判断结果，不保存消息，也不会触发 QQ 撤回。</p>
+            <textarea id="model-test-input" rows="5" placeholder="输入一条测试消息…">今晚一起吃火锅吗？</textarea>
+            <button class="button secondary full-width" id="run-model-test">运行测试</button>
+            <div class="test-result" id="model-test-result"><span>等待测试</span></div>
+          </article>
+        </div>
+
+        <form class="panel prompt-card" id="prompt-form">
+          <div class="panel-heading"><div><span class="section-kicker">POLICY PROMPT</span><h3>审核提示词</h3></div><span class="character-count" id="prompt-count">0 字</span></div>
+          <div class="prompt-warning">提示词会作为最高优先级系统消息。群聊内容被明确标记为不可信材料，以抵抗消息内的提示词注入。</div>
+          <textarea name="prompt" id="prompt-input" spellcheck="false"></textarea>
+          <div class="form-actions"><button class="button primary" type="submit">保存提示词</button></div>
+        </form>
+      </section>
+
+      <section class="view" id="view-source">
+        <div class="connection-banner" id="connection-banner"><span class="pulse-dot"></span><div><strong>正在读取连接状态</strong><small>NapCat WebSocket Server</small></div></div>
+        <form class="panel source-card" id="source-form">
+          <div class="panel-heading"><div><span class="section-kicker">ONEBOT 11</span><h3>NapCat 消息来源</h3></div><button type="button" class="button ghost" id="reconnect-napcat">立即重连</button></div>
+          <label><span>WebSocket Server 地址</span><input name="napcat_ws_url" placeholder="ws://host:port"></label>
+          <label><span>Access Token <small>前端永不回显；留空则保持现值</small></span><input type="password" name="napcat_token" autocomplete="new-password" placeholder="已安全配置"></label>
+          <button class="button primary" type="submit">保存并重新连接</button>
+        </form>
+        <article class="panel protocol-card">
+          <span class="section-kicker">PIPELINE</span><h3>当前处理链路</h3>
+          <div class="pipeline">
+            <div><i>1</i><strong>NapCat WS</strong><small>接收 Array 格式事件</small></div><span>→</span>
+            <div><i>2</i><strong>上下文聚合</strong><small>按群逐条排队</small></div><span>→</span>
+            <div><i>3</i><strong>Gemma 视觉审核</strong><small>JSON 结构化判断</small></div><span>→</span>
+            <div><i>4</i><strong>delete_msg</strong><small>违规才调用撤回</small></div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+  <dialog id="message-dialog" class="message-dialog"><button class="dialog-close" id="dialog-close" aria-label="关闭">×</button><div id="dialog-content"></div></dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

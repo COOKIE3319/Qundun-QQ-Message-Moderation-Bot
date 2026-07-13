@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.qqun-check.moderator</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/y43dz/Work/github/Qqun-check/scripts/run-service.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/y43dz/Work/github/Qqun-check</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/y43dz/Work/github/Qqun-check/data/service.stdout.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/y43dz/Work/github/Qqun-check/data/service.stderr.log</string>
+</dict>
+</plist>
