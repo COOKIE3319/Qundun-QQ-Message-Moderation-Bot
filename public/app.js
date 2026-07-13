@@ -26,6 +26,7 @@ document.querySelectorAll('.nav-item').forEach((button) => {
 document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => goView(button.dataset.go)));
 document.getElementById('mobile-menu').addEventListener('click', () => document.querySelector('.sidebar').classList.toggle('open'));
 document.getElementById('refresh-page').addEventListener('click', () => refreshView(state.currentView, true));
+document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
 document.getElementById('refresh-groups').addEventListener('click', refreshGroups);
 document.getElementById('apply-message-filter').addEventListener('click', () => { state.messagePage = 0; loadMessages(); });
 document.getElementById('message-search').addEventListener('keydown', (event) => {
@@ -443,6 +444,21 @@ function updatePromptCount() {
   document.getElementById('prompt-count').textContent = `${document.getElementById('prompt-input').value.length} 字`;
 }
 
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('qqun-theme', next); } catch {}
+  updateThemeButton();
+}
+
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light';
+  const button = document.getElementById('theme-toggle');
+  document.getElementById('theme-icon').textContent = light ? '☾' : '☼';
+  button.setAttribute('aria-label', light ? '切换为深色主题' : '切换为白色主题');
+  button.title = light ? '切换为深色主题' : '切换为白色主题';
+}
+
 function detailSummary(details = {}) {
   return Object.entries(details).slice(0, 3).map(([key, value]) => `${key}: ${value}`).join(' · ');
 }
@@ -490,6 +506,7 @@ function connectEvents() {
 }
 
 async function boot() {
+  updateThemeButton();
   connectEvents();
   try {
     await Promise.all([loadStatus(), loadLogs(), loadRecentMessages(), loadGroups(), loadSettings()]);
