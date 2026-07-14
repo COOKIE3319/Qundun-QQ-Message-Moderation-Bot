@@ -60,6 +60,7 @@ export class ModerationModel {
           ],
           response_format: REVIEW_SCHEMA,
           temperature: 0,
+          reasoning_effort: 'none',
           max_tokens: 24,
           stream: true
         }),

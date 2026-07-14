@@ -1,8 +1,9 @@
 #!/bin/zsh
 set -euo pipefail
 
-LABEL="ai.qqun-check.moderator"
-TARGET="$HOME/Library/LaunchAgents/$LABEL.plist"
-launchctl bootout "gui/$UID/$LABEL" >/dev/null 2>&1 || true
-rm -f "$TARGET"
-echo "Service removed: $LABEL"
+for label in ai.qqun-check.moderator ai.qqun-check.llmster; do
+  target="$HOME/Library/LaunchAgents/$label.plist"
+  launchctl bootout "gui/$UID/$label" >/dev/null 2>&1 || true
+  rm -f "$target"
+  echo "Service removed: $label"
+done

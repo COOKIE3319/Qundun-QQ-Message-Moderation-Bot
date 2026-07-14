@@ -7,10 +7,10 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
-    <string>/Users/y43dz/Work/github/Qqun-check/scripts/run-service.sh</string>
+    <string>__ROOT__/scripts/run-service.sh</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/y43dz/Work/github/Qqun-check</string>
+  <string>__ROOT__</string>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
@@ -20,8 +20,8 @@
   <key>ThrottleInterval</key>
   <integer>10</integer>
   <key>StandardOutPath</key>
-  <string>/Users/y43dz/Work/github/Qqun-check/data/service.stdout.log</string>
+  <string>__ROOT__/data/service.stdout.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/y43dz/Work/github/Qqun-check/data/service.stderr.log</string>
+  <string>__ROOT__/data/service.stderr.log</string>
 </dict>
 </plist>
